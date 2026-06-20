@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Tier {
+  id       String    @id @default(cuid())
+  label    String
+  color    String?
+  order    Int       @default(0)
+  packages Package[]
+}
+
+model Category {
+  id       String     @id @default(cuid())
+  label    String
+  slug     String     @unique
+  icon     String?
+  parentId String?
+  parent   Category?  @relation("CategoryChildren", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryChildren")
+  packages Package[]
+}
+
+model Package {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  title         String
+  subtitle      String?
+  description   String
+  images        String[]
+  priceAmount   Int
+  priceCurrency String    @default("NGN")
+  priceNote     String?
+  isHighlighted Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+
+  tierId     String
+  tier       Tier     @relation(fields: [tierId], references: [id])
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  features Feature[]
+  useCases UseCase[]
+  bonuses  Bonus[]
+  addOns   AddOn[]
+  socials  Social[]
+}
+
+model Feature {
+  id        String  @id @default(cuid())
+  label     String
+  included  Boolean @default(true)
+  highlight Boolean @default(false)
+  order     Int     @default(0)
+  packageId String
+  package   Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+}
+
+model UseCase {
+  id        String  @id @default(cuid())
+  label     String
+  order     Int     @default(0)
+  packageId String
+  package   Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+}
+
+model Bonus {
+  id            String  @id @default(cuid())
+  label         String
+  valueAmount   Int?
+  valueCurrency String?
+  packageId     String
+  package       Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+}
+
+model AddOn {
+  id            String   @id @default(cuid())
+  label         String
+  description   String?
+  priceAmount   Int
+  priceCurrency String   @default("NGN")
+  packageId     String?
+  package       Package? @relation(fields: [packageId], references: [id], onDelete: Cascade)
+}
+
+model Social {
+  id        String  @id @default(cuid())
+  platform  String
+  handle    String
+  url       String
+  packageId String
+  package   Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+}
+
